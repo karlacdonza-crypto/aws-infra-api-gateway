@@ -1,0 +1,21 @@
+# General
+aws_region   = "us-east-1"
+project_name = "myproject"
+environment  = "dev"
+
+# API Gateway
+api_name          = "my-api"
+api_description   = "My API Gateway managed by Terraform"
+api_protocol_type = "REST"   # Use "REST" for REST API or "HTTP" for HTTP API
+stage_name        = "v1"
+endpoint_type     = "REGIONAL" # EDGE, REGIONAL, or PRIVATE
+
+# Custom Domain
+domain_name    = "api.example.com"
+hosted_zone_id = "Z0123456789ABCDEFGHIJ"
+base_path      = ""
+
+# Throttling & Logging
+throttling_rate_limit     = 100
+throttling_burst_limit    = 50
+access_log_retention_days = 30
