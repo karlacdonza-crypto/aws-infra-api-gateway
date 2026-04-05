@@ -15,6 +15,16 @@ domain_name    = "api.example.com"
 hosted_zone_id = "Z0123456789ABCDEFGHIJ"
 base_path      = ""
 
+# Lambda Authorizer
+authorizer_lambda_timeout = 10
+authorizer_lambda_memory  = 128
+authorizer_ttl_seconds    = 300
+authorizer_environment_variables = {
+  LOG_LEVEL    = "INFO"
+  TOKEN_SECRET = "your-jwt-secret-here"   # For JWT validation
+  # VALID_TOKENS = "token1,token2"        # For static token validation (dev/test only)
+}
+
 # Throttling & Logging
 throttling_rate_limit     = 100
 throttling_burst_limit    = 50

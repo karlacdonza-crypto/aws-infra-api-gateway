@@ -1,5 +1,5 @@
 ##############################################
-# REST API Gateway
+# REST API Gateway (defined via OpenAPI spec)
 ##############################################
 
 resource "aws_api_gateway_rest_api" "this" {
@@ -7,6 +7,13 @@ resource "aws_api_gateway_rest_api" "this" {
 
   name        = "${var.project_name}-${var.environment}-${var.api_name}"
   description = var.api_description
+
+  body = templatefile("${path.module}/openapi.yaml", {
+    api_name                   = "${var.project_name}-${var.environment}-${var.api_name}"
+    api_description            = var.api_description
+    authorizer_invoke_arn      = aws_lambda_function.authorizer.invoke_arn
+    authorizer_credentials_arn = aws_iam_role.api_gateway_authorizer.arn
+  })
 
   endpoint_configuration {
     types = [var.endpoint_type]
@@ -17,58 +24,6 @@ resource "aws_api_gateway_rest_api" "this" {
   }
 }
 
-# Example root resource method (GET /) - placeholder for health check
-resource "aws_api_gateway_method" "root_get" {
-  count = var.api_protocol_type == "REST" ? 1 : 0
-
-  rest_api_id   = aws_api_gateway_rest_api.this[0].id
-  resource_id   = aws_api_gateway_rest_api.this[0].root_resource_id
-  http_method   = "GET"
-  authorization = "NONE"
-}
-
-resource "aws_api_gateway_integration" "root_get_mock" {
-  count = var.api_protocol_type == "REST" ? 1 : 0
-
-  rest_api_id = aws_api_gateway_rest_api.this[0].id
-  resource_id = aws_api_gateway_rest_api.this[0].root_resource_id
-  http_method = aws_api_gateway_method.root_get[0].http_method
-  type        = "MOCK"
-
-  request_templates = {
-    "application/json" = jsonencode({ statusCode = 200 })
-  }
-}
-
-resource "aws_api_gateway_method_response" "root_get_200" {
-  count = var.api_protocol_type == "REST" ? 1 : 0
-
-  rest_api_id = aws_api_gateway_rest_api.this[0].id
-  resource_id = aws_api_gateway_rest_api.this[0].root_resource_id
-  http_method = aws_api_gateway_method.root_get[0].http_method
-  status_code = "200"
-
-  response_models = {
-    "application/json" = "Empty"
-  }
-}
-
-resource "aws_api_gateway_integration_response" "root_get_200" {
-  count = var.api_protocol_type == "REST" ? 1 : 0
-
-  rest_api_id = aws_api_gateway_rest_api.this[0].id
-  resource_id = aws_api_gateway_rest_api.this[0].root_resource_id
-  http_method = aws_api_gateway_method.root_get[0].http_method
-  status_code = aws_api_gateway_method_response.root_get_200[0].status_code
-
-  response_templates = {
-    "application/json" = jsonencode({
-      message = "API Gateway is healthy"
-      status  = "ok"
-    })
-  }
-}
-
 # Deployment
 resource "aws_api_gateway_deployment" "this" {
   count = var.api_protocol_type == "REST" ? 1 : 0
@@ -76,12 +31,7 @@ resource "aws_api_gateway_deployment" "this" {
   rest_api_id = aws_api_gateway_rest_api.this[0].id
 
   triggers = {
-    redeployment = sha1(jsonencode([
-      aws_api_gateway_method.root_get[0],
-      aws_api_gateway_integration.root_get_mock[0],
-      aws_api_gateway_method_response.root_get_200[0],
-      aws_api_gateway_integration_response.root_get_200[0],
-    ]))
+    redeployment = sha1(jsonencode(aws_api_gateway_rest_api.this[0].body))
   }
 
   lifecycle {
@@ -100,16 +50,19 @@ resource "aws_api_gateway_stage" "this" {
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.api_gateway[0].arn
     format = jsonencode({
-      requestId      = "$context.requestId"
-      ip             = "$context.identity.sourceIp"
-      caller         = "$context.identity.caller"
-      user           = "$context.identity.user"
-      requestTime    = "$context.requestTime"
-      httpMethod     = "$context.httpMethod"
-      resourcePath   = "$context.resourcePath"
-      status         = "$context.status"
-      protocol       = "$context.protocol"
-      responseLength = "$context.responseLength"
+      requestId                    = "$context.requestId"
+      ip                           = "$context.identity.sourceIp"
+      caller                       = "$context.identity.caller"
+      user                         = "$context.identity.user"
+      requestTime                  = "$context.requestTime"
+      httpMethod                   = "$context.httpMethod"
+      resourcePath                 = "$context.resourcePath"
+      status                       = "$context.status"
+      protocol                     = "$context.protocol"
+      responseLength               = "$context.responseLength"
+      authorizerError              = "$context.authorizer.error"
+      authorizerPrincipalId        = "$context.authorizer.principalId"
+      authorizerIntegrationLatency = "$context.authorizer.integrationLatency"
     })
   }
 
