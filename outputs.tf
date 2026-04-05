@@ -56,6 +56,30 @@ output "api_gateway_domain_target" {
 }
 
 ##############################################
+# Lambda Authorizer Outputs
+##############################################
+
+output "lambda_authorizer_arn" {
+  description = "ARN of the Lambda authorizer function"
+  value       = aws_lambda_function.authorizer.arn
+}
+
+output "lambda_authorizer_function_name" {
+  description = "Name of the Lambda authorizer function"
+  value       = aws_lambda_function.authorizer.function_name
+}
+
+output "lambda_authorizer_invoke_arn" {
+  description = "Invoke ARN of the Lambda authorizer function"
+  value       = aws_lambda_function.authorizer.invoke_arn
+}
+
+output "lambda_authorizer_role_arn" {
+  description = "ARN of the IAM role used by the Lambda authorizer"
+  value       = aws_iam_role.lambda_authorizer.arn
+}
+
+##############################################
 # CloudWatch Outputs
 ##############################################
 

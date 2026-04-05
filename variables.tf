@@ -88,6 +88,37 @@ variable "base_path" {
 }
 
 ##############################################
+# Lambda Authorizer
+##############################################
+
+variable "authorizer_lambda_timeout" {
+  description = "Timeout in seconds for the Lambda authorizer function"
+  type        = number
+  default     = 10
+}
+
+variable "authorizer_lambda_memory" {
+  description = "Memory size in MB for the Lambda authorizer function"
+  type        = number
+  default     = 128
+}
+
+variable "authorizer_ttl_seconds" {
+  description = "Time-to-live (TTL) in seconds for cached authorizer results"
+  type        = number
+  default     = 300
+}
+
+variable "authorizer_environment_variables" {
+  description = "Environment variables for the Lambda authorizer function. Use TOKEN_SECRET for JWT validation or VALID_TOKENS for static token validation"
+  type        = map(string)
+  default = {
+    LOG_LEVEL = "INFO"
+  }
+  sensitive = true
+}
+
+##############################################
 # Throttling & Logging
 ##############################################
 

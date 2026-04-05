@@ -15,6 +15,9 @@ terraform.rc
 terraform.tfvars
 *.auto.tfvars
 
+# Build artifacts
+.build/
+
 # IDE
 .idea/
 .vscode/
